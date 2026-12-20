@@ -237,11 +237,11 @@ export default function SignupScreen() {
               <View className="flex-row items-center mb-2">
                 <Text className="text-2xl mr-2">🔒</Text>
                 <Text className="text-[#E5E5E5] text-sm font-semibold">
-                  End-to-end encrypted
+                  Private to your account
                 </Text>
               </View>
               <Text className="text-[#9A9A9A] text-xs leading-5">
-                Your reflections are encrypted and stored locally on your device. We never have access to your personal thoughts and entries.
+                Your reflections are saved to your Reflecta account, so they&apos;re there whenever you sign in. Only you can see them in the app.
               </Text>
             </View>
           </Animated.View>
