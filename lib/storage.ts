@@ -2,16 +2,21 @@ import { Platform } from "react-native"
 import * as SecureStore from "expo-secure-store"
 
 /**
- * Session storage: the device keychain on iOS/Android (expo-secure-store),
- * localStorage on web, where expo-secure-store has no implementation.
+ * Session storage: the device keychain on iOS/Android (expo-secure-store).
+ *
+ * On web, expo-secure-store has no implementation. We use sessionStorage so the
+ * token is dropped when the tab closes and is never shared across tabs. It is still
+ * readable by script on the page; a production web build should move to an
+ * HttpOnly, Secure, SameSite cookie set by the backend instead.
  */
 const web = Platform.OS === "web"
+const webStore = () => globalThis.sessionStorage
 
 export const storage = {
   getItem: async (key: string): Promise<string | null> =>
-    web ? globalThis.localStorage?.getItem(key) ?? null : SecureStore.getItemAsync(key),
+    web ? webStore()?.getItem(key) ?? null : SecureStore.getItemAsync(key),
   setItem: async (key: string, value: string): Promise<void> =>
-    web ? globalThis.localStorage?.setItem(key, value) : SecureStore.setItemAsync(key, value),
+    web ? webStore()?.setItem(key, value) : SecureStore.setItemAsync(key, value),
   deleteItem: async (key: string): Promise<void> =>
-    web ? globalThis.localStorage?.removeItem(key) : SecureStore.deleteItemAsync(key),
+    web ? webStore()?.removeItem(key) : SecureStore.deleteItemAsync(key),
 }
