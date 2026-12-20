@@ -14,21 +14,11 @@ import Animated, {
 import { MoodDistribution } from "@/components/mood-distribution"
 import { StatCard } from "@/components/stat-card"
 import { ChevronLeft, RefreshCw } from "react-native-feather"
-import { getInsights } from "@/services/reflection"
-
-interface InsightsData {
-  moodDistribution?: { day: string; value: number; color: string }[]
-  moodUplift?: {
-    value: string
-    title: string
-    description: string
-  }
-  aiInsight?: string
-}
+import { getInsights, Insights } from "@/services/reflection"
 
 export default function InsightsScreen() {
   const router = useRouter()
-  const [insights, setInsights] = useState<InsightsData | null>(null)
+  const [insights, setInsights] = useState<Insights | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -74,8 +64,8 @@ export default function InsightsScreen() {
     )
   }
 
-  const hasMoodData = insights?.moodDistribution && insights.moodDistribution.length > 0
-  const hasMoodUplift = insights?.moodUplift?.title
+  const hasMoodData = !!insights?.moodDistribution?.some((d) => d.value !== null)
+  const moodChange = insights?.moodChange
 
   return (
     <SafeAreaView className="flex-1 bg-[#121212]">
@@ -108,7 +98,7 @@ export default function InsightsScreen() {
           entering={SlideInRight.duration(600).delay(200)}
           className="  text-[#9A9A9A] mb-4"
         >
-          MOOD DISTRIBUTION
+          AVERAGE MOOD BY DAY · LAST 8 WEEKS
         </Animated.Text>
         
         <Animated.View entering={FadeInDown.duration(700).delay(300)}>
@@ -128,23 +118,23 @@ export default function InsightsScreen() {
         </Animated.View>
          </View>
 
-        {/* Mood Uplift Stat */}
+        {/* Mood change vs last week */}
           <View>
              <Animated.Text 
           entering={SlideInRight.duration(600).delay(200)}
           className="text-xl font-semibold text-[#E5E5E5] mb-4 "
         >
-          Activity Insights
+          Compared to Last Week
         </Animated.Text>
 
-        {hasMoodUplift ? (
+        {moodChange?.title ? (
           <StatCard
-            value={insights?.moodUplift?.value || "—"}
-            label="MOOD UPLIFT"
-            icon="🏃"
-            title={insights?.moodUplift?.title || ""}
-            description={insights?.moodUplift?.description || ""}
-            buttonText="View Details"
+            value={moodChange.value || "—"}
+            label="MOOD CHANGE"
+            icon="📈"
+            title={moodChange.title}
+            description={moodChange.description}
+            buttonText="View This Week"
             onPress={() => router.push("/weekly")}
           />
         ) : (
@@ -157,7 +147,7 @@ export default function InsightsScreen() {
               Insights coming soon
             </Text>
             <Text className="text-[#9A9A9A] text-sm text-center leading-6">
-              Continue reflecting to unlock personalized activity insights.
+              Check in this week and last week to see how your mood compares.
             </Text>
           </Animated.View>
         )}
@@ -169,7 +159,7 @@ export default function InsightsScreen() {
         <View className="mt-6 gap-3">
          
 
-          {/* AI Insight */}
+          {/* Reflection prompt */}
           <Animated.View 
             entering={FadeInUp.duration(700).delay(500)}
             className="bg-[#1E1E1E] rounded-xl p-4 border border-[#2A2A2A]"
@@ -182,19 +172,22 @@ export default function InsightsScreen() {
                 💡
               </Animated.Text>
               <View className="flex-1">
-                {insights?.aiInsight ? (
+                <Text className="text-[#9A9A9A] text-xs font-semibold tracking-wider mb-2">
+                  SOMETHING TO REFLECT ON
+                </Text>
+                {insights?.prompt ? (
                   <Animated.Text 
                     entering={FadeInRight.duration(600).delay(800)}
                     className="text-[#E5E5E5] italic text-lg font-medium"
                   >
-                    &quot;{insights.aiInsight}&quot;
+                    {insights.prompt}
                   </Animated.Text>
                 ) : (
                   <Animated.Text 
                     entering={FadeInRight.duration(600).delay(800)}
                     className="text-[#666666] italic text-base"
                   >
-                    Your personalized AI insights will appear here as you continue your reflection journey.
+                    A reflection question based on your recent moods will appear here.
                   </Animated.Text>
                 )}
                

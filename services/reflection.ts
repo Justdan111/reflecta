@@ -11,7 +11,8 @@ export interface Reflection {
 
 export interface WeeklyDayData {
   day: string;
-  mood: number;
+  /** Average mood (1–5) for the day, or null when nothing was logged */
+  mood: number | null;
 }
 
 export interface WeeklySummary {
@@ -26,11 +27,13 @@ export interface WeeklySummary {
 
 export interface MoodDistributionItem {
   day: string;
-  value: number;
+  /** Average mood for this weekday over the last 8 weeks as 0–100, or null when nothing was logged */
+  value: number | null;
   color: string;
 }
 
-export interface MoodUplift {
+/** This week's average mood compared with last week's */
+export interface MoodChange {
   value: string;
   title: string;
   description: string;
@@ -38,8 +41,9 @@ export interface MoodUplift {
 
 export interface Insights {
   moodDistribution: MoodDistributionItem[];
-  moodUplift: MoodUplift;
-  aiInsight: string;
+  moodChange: MoodChange;
+  /** A reflection question chosen from the user's recent mood trend */
+  prompt: string;
 }
 
 export async function createReflection(

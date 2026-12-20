@@ -13,25 +13,15 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated"
-import { getWeeklySummary } from "@/services/reflection"
+import { getWeeklySummary, WeeklySummary } from "@/services/reflection"
 
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
 
-interface WeeklySummaryData {
-  weeklyData?: { day: string; mood: number }[]
-  dateRange?: string
-  avgMood?: string
-  topEmotion?: string
-  reflections?: string
-  streak?: string
-  insight?: string
-}
-
 export default function WeeklyScreen() {
   const router = useRouter()
   const exportButtonScale = useSharedValue(1)
-  const [summary, setSummary] = useState<WeeklySummaryData | null>(null)
+  const [summary, setSummary] = useState<WeeklySummary | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -89,7 +79,7 @@ export default function WeeklyScreen() {
   }
 
   const weeklyData = summary?.weeklyData
-  const hasData = weeklyData && weeklyData.length > 0
+  const hasData = !!weeklyData?.some((d) => d.mood !== null)
 
   return (
     <SafeAreaView className="flex-1 bg-[#121212]">
@@ -120,7 +110,7 @@ export default function WeeklyScreen() {
 
         {/* Mood Chart or Empty State */}
         {hasData ? (
-          <MoodChart weeklyData={weeklyData} />
+          <MoodChart weeklyData={weeklyData} avgMood={summary?.avgMood} />
         ) : (
           <Animated.View 
             entering={FadeInDown.duration(600).delay(200)}
