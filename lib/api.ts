@@ -7,6 +7,15 @@ import * as SecureStore from "expo-secure-store";
 // For physical device: use your computer's local IP address
 const API_URL = "http://localhost:4000/api";
 
+/** The device's IANA timezone, e.g. "Africa/Lagos", or undefined if it can't be read. */
+export function getTimeZone(): string | undefined {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 const api = axios.create({
   baseURL: API_URL,
   timeout: 10000,
@@ -22,6 +31,12 @@ api.interceptors.request.use(
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    // Lets the server work out weeks, weekdays and streaks in the user's local time
+    const timeZone = getTimeZone();
+    if (timeZone) {
+      config.headers["X-Timezone"] = timeZone;
     }
 
     return config;
