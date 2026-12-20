@@ -122,7 +122,7 @@ export default function JournalScreen() {
                   style={{ minHeight: 120, color: '#E5E5E5', fontSize: 18, padding: 0, margin: 0, textAlignVertical: 'top' }}
                 />
                 <View className="flex-row justify-between items-center border-t border-[#2A2A2A] px-1 py-3 w-full" style={{ marginTop: 8 }}>
-                  <Text className="text-xs text-[#9A9A9A]">END-TO-END ENCRYPTED</Text>
+                  <Text className="text-xs text-[#9A9A9A]">ONLY VISIBLE TO YOU</Text>
                   <Text className="text-xs text-[#9A9A9A]">{noteText.length}/500</Text>
                 </View>
               </Pressable>

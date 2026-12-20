@@ -190,7 +190,7 @@ export default function WeeklyScreen() {
           entering={FadeIn.duration(600).delay(500)}
           className="text-[#666666] text-xs text-center mb-8 tracking-wider"
         >
-          END-TO-END ENCRYPTED DATA
+          ONLY VISIBLE TO YOU
         </Animated.Text>
 
         {/* Bottom Spacer for Tab Bar */}

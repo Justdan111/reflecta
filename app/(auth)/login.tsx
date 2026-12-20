@@ -152,7 +152,7 @@ const handleLogin = async () => {
                 </Text>
               </View>
               <Text className="text-[#9A9A9A] text-xs leading-5">
-                All your reflections are end-to-end encrypted and stored securely on your device.
+                Your reflections are private to your account. Only you can see them when you&apos;re signed in.
               </Text>
             </View>
           </Animated.View>

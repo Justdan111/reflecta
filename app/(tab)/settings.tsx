@@ -88,7 +88,7 @@ export default function SettingsScreen() {
               Privacy-first reflection
             </Text>
             <Text className="text-[#9A9A9A] text-sm mb-4 leading-5">
-              Your thoughts are your own. Data is encrypted and stays on your device. We never see your reflections.
+              Your thoughts are your own. Your reflections are saved to your account, and only you can see them in the app.
             </Text>
             <AnimatedPressable 
               style={learnMoreAnimatedStyle}
