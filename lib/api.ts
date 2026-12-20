@@ -1,11 +1,11 @@
 import axios, { AxiosError } from "axios";
-import * as SecureStore from "expo-secure-store";
+import { storage } from "@/lib/storage"
 
-// Change this to your actual backend URL
-// For iOS simulator: use localhost
-// For Android emulator: use 10.0.2.2
-// For physical device: use your computer's local IP address
-const API_URL = "http://localhost:4000/api";
+// Set EXPO_PUBLIC_API_URL (e.g. in .env.local) to point the app at your backend.
+// iOS simulator: http://localhost:4000/api
+// Android emulator: http://10.0.2.2:4000/api
+// Physical device: http://<your computer's local IP>:4000/api
+const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:4000/api";
 
 const api = axios.create({
   baseURL: API_URL,
@@ -18,7 +18,7 @@ const api = axios.create({
 // Request interceptor - attach token automatically
 api.interceptors.request.use(
   async (config) => {
-    const token = await SecureStore.getItemAsync("token");
+    const token = await storage.getItem("token");
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -37,8 +37,8 @@ api.interceptors.response.use(
   async (error: AxiosError<{ message: string }>) => {
     // Handle 401 Unauthorized - clear token and redirect to login
     if (error.response?.status === 401) {
-      await SecureStore.deleteItemAsync("token");
-      await SecureStore.deleteItemAsync("user");
+      await storage.deleteItem("token");
+      await storage.deleteItem("user");
     }
 
     return Promise.reject(error);

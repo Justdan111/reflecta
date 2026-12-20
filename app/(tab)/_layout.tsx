@@ -1,103 +1,98 @@
 import { Redirect, Tabs } from "expo-router"
-import React, { useEffect, useState } from "react"
-import { Ionicons } from "@expo/vector-icons";
-import Animated, { useSharedValue, withTiming, useAnimatedStyle } from "react-native-reanimated";
-import * as SecureStore from "expo-secure-store";
+import { useEffect, useState } from "react"
+import { Platform, StyleSheet, View } from "react-native"
+import { Ionicons } from "@expo/vector-icons"
+import { BlurView } from "expo-blur"
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated"
+import { storage } from "@/lib/storage"
+import { spring } from "@/lib/motion"
+import { haptics } from "@/lib/haptics"
+import { useReduceTransparency } from "@/lib/use-reduce-transparency"
 
-export default function TabsLayout() {
+type IconName = keyof typeof Ionicons.glyphMap
 
-  const [isAuth, setIsAuth] = useState<boolean | null>(null);
+function TabIcon({ name, color, size, focused }: { name: IconName; color: string; size: number; focused: boolean }) {
+  const reduceMotion = useReducedMotion()
+  const scale = useSharedValue(focused ? 1.08 : 1)
 
   useEffect(() => {
-    SecureStore.getItemAsync("token").then((token) => {
-      setIsAuth(!!token);
-    });
-  }, []);
+    scale.value = withSpring(focused ? 1.08 : 1, spring.default)
+  }, [focused, scale])
 
-  if (isAuth === null) return null;
+  const style = useAnimatedStyle(() => ({ transform: reduceMotion ? [] : [{ scale: scale.value }] }))
 
-  if (!isAuth) {
-    return <Redirect href="/(auth)/login" />;
+  return (
+    <Animated.View style={style}>
+      <Ionicons name={focused ? name : (`${name}-outline` as IconName)} size={size} color={color} />
+    </Animated.View>
+  )
+}
+
+/** Translucent material the content scrolls under; solid when Reduce Transparency is on (and on Android). */
+function TabBarBackground() {
+  const reduceTransparency = useReduceTransparency()
+  if (reduceTransparency || Platform.OS === "android") {
+    return <View style={[StyleSheet.absoluteFill, { backgroundColor: "#141414" }]} />
   }
-  
-   // Animated tab icon component
-  const AnimatedTabIcon: React.FC<{ name: keyof typeof Ionicons.glyphMap; color: string; size: number; focused: boolean }> = ({ name, color, size, focused }) => {
-    const scale = useSharedValue(focused ? 1.2 : 1);
-    React.useEffect(() => {
-      scale.value = withTiming(focused ? 1.2 : 1, { duration: 300 });
-    }, [focused]);
-    const animatedStyle = useAnimatedStyle(() => ({
-      transform: [{ scale: scale.value }],
-    }));
-    return (
-      <Animated.View style={animatedStyle}>
-        <Ionicons name={name} size={size} color={color} />
-      </Animated.View>
-    );
-  };
+  return <BlurView tint="dark" intensity={70} style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(18,18,18,0.55)" }]} />
+}
+
+export default function TabsLayout() {
+  const [isAuth, setIsAuth] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    storage.getItem("token").then((token) => setIsAuth(!!token))
+  }, [])
+
+  if (isAuth === null) return null
+  if (!isAuth) return <Redirect href="/(auth)/login" />
 
   return (
     <Tabs
+      screenListeners={{ tabPress: () => haptics.selection() }}
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: "#121212",
-          borderTopColor: "#2A2A2A",
-          height: 70,
-          paddingBottom: 12,
-          paddingTop: 8,
+          position: "absolute",
+          backgroundColor: "transparent",
+          borderTopColor: "rgba(255,255,255,0.08)",
+          elevation: 0,
         },
-        tabBarActiveTintColor: "#6D5D8B",
-        tabBarInactiveTintColor: "#666666",
+        tabBarBackground: () => <TabBarBackground />,
+        tabBarActiveTintColor: "#B5A6D6",
+        tabBarInactiveTintColor: "#6B6B6B",
+        tabBarLabelStyle: { fontSize: 11, fontWeight: "600", letterSpacing: 0.2 },
       }}
     >
       <Tabs.Screen
         name="home"
         options={{
-          title: "Home",
-          tabBarIcon: ({ color, size, focused }) => (
-            <AnimatedTabIcon name="home" color={color} size={size} focused={focused} />
-          ),
+          title: "Today",
+          tabBarIcon: (p) => <TabIcon name="sunny" {...p} />,
         }}
       />
       <Tabs.Screen
         name="journal"
         options={{
           title: "Journal",
-            tabBarIcon: ({ color, size, focused }) => (
-            <AnimatedTabIcon name="book" color={color} size={size} focused={focused} />
-          ),
+          tabBarIcon: (p) => <TabIcon name="create" {...p} />,
         }}
       />
-       <Tabs.Screen
-            name="weekly"
-            options={{
-              title: "Weekly",
-              href: null, 
-            }}
-          />
+      <Tabs.Screen name="weekly" options={{ title: "Weekly", href: null }} />
       <Tabs.Screen
         name="insights"
         options={{
           title: "Insights",
-           tabBarIcon: ({ color, size, focused }) => (
-            <AnimatedTabIcon name="trending-up" color={color} size={size} focused={focused} />
-          ),
+          tabBarIcon: (p) => <TabIcon name="analytics" {...p} />,
         }}
       />
-
       <Tabs.Screen
         name="settings"
         options={{
           title: "Settings",
-          tabBarIcon: ({ color, size, focused }) => (
-            <AnimatedTabIcon name="settings" color={color} size={size} focused={focused} />
-          ),
-          tabBarLabel: "Settings",
+          tabBarIcon: (p) => <TabIcon name="settings" {...p} />,
         }}
       />
-
-      
     </Tabs>
   )
 }

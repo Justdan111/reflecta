@@ -1,162 +1,135 @@
-import { View, Text, TextInput, Pressable, SafeAreaView, KeyboardAvoidingView, Platform, Alert } from "react-native"
-import { useState } from "react"
+import { useRef, useState } from "react"
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native"
+import { SafeAreaView } from "react-native-safe-area-context"
 import { useRouter } from "expo-router"
-import Animated, {
-  FadeIn,
-  FadeInUp,
-  useAnimatedStyle,
-  useSharedValue,
-} from "react-native-reanimated"
-import { Eye, EyeOff } from "react-native-feather"
-  import { login } from "@/services/auth";
-
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
+import Animated, { useReducedMotion } from "react-native-reanimated"
+import { login } from "@/services/auth"
+import { TextField } from "@/components/ui/text-field"
+import { FormError } from "@/components/ui/form-error"
+import { PressableScale } from "@/components/ui/pressable-scale"
+import { emailError } from "@/lib/validation"
+import { apiErrorMessage } from "@/lib/errors"
+import { enter } from "@/lib/motion"
+import { haptics } from "@/lib/haptics"
 
 export default function LoginScreen() {
   const router = useRouter()
+  const reduceMotion = useReducedMotion()
+  const passwordRef = useRef<TextInput>(null)
+
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
-  const [showPassword, setShowPassword] = useState(false)
+  const [emailTouched, setEmailTouched] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [formError, setFormError] = useState<string | null>(null)
 
-  
-  const loginButtonScale = useSharedValue(1)
-const handleLogin = async () => {
+  const emailProblem = emailTouched ? emailError(email) : undefined
+  const canSubmit = !emailError(email) && password.length > 0 && !loading
+
+  const handleLogin = async () => {
+    setEmailTouched(true)
+    if (!canSubmit) return
+    setFormError(null)
+    setLoading(true)
     try {
-      await login(email, password);
-      Alert.alert("Welcome back!", "You have successfully logged in.", [
-        { text: "Continue", onPress: () => router.replace("/home") }
-      ]);
-    } catch (err: any) {
-      Alert.alert("Login Failed", err?.response?.data?.message || "Please check your credentials and try again.");
+      await login(email.trim(), password)
+      haptics.success()
+      router.replace("/home")
+    } catch (err) {
+      haptics.error()
+      setFormError(apiErrorMessage(err, "Please check your details and try again."))
+      setLoading(false)
     }
-  };
-
-  const loginButtonAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: loginButtonScale.value }],
-  }))
+  }
 
   return (
     <SafeAreaView className="flex-1 bg-[#0A0A0A]">
-      <KeyboardAvoidingView 
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        className="flex-1"
-      >
-        <View className="flex-1 px-6 py-4 justify-between">
-          {/* Header */}
-          <Animated.View 
-            entering={FadeIn.duration(800)}
-            className="mt-12 mb-8"
-          >
-            <Text className="text-[#6D5D8B] text-5xl font-bold mb-3">Reflecta</Text>
-            <Text className="text-white text-3xl font-bold mb-2">Welcome back</Text>
-            <Text className="text-[#9A9A9A] text-base">
-              Continue your reflection journey
-            </Text>
-          </Animated.View>
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1">
+        <ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 24, paddingVertical: 16 }} keyboardShouldPersistTaps="handled">
+          <Animated.View entering={enter(0, reduceMotion)}><View className="mt-12 mb-10">
+            <Text className="text-[#8D7DAB] text-5xl font-bold tracking-tighter mb-3">Reflecta</Text>
+            <Text className="text-white text-3xl font-bold tracking-tight mb-2">Welcome back</Text>
+            <Text className="text-[#9A9A9A] text-base">Continue your reflection journey</Text>
+          </View></Animated.View>
 
-          {/* Form */}
-          <View className="flex-1 justify-center">
-            <Animated.View 
-              entering={FadeInUp.duration(700).delay(200)}
-              className="mb-6"
-            >
-              <Text className="text-[#E5E5E5] text-sm font-medium mb-2 ml-1">
-                Email
-              </Text>
-              <View className="bg-[#1A1A1A] rounded-2xl border border-[#2A2A2A] px-4 py-4">
-                <TextInput
-                  value={email}
-                  onChangeText={setEmail}
-                  placeholder="your@email.com"
-                  placeholderTextColor="#666666"
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  className="text-white text-base"
-                />
-              </View>
-            </Animated.View>
+          <Animated.View entering={enter(1, reduceMotion)} style={{ flex: 1 }}><View className="flex-1">
+            <FormError message={formError} />
 
-            <Animated.View 
-              entering={FadeInUp.duration(700).delay(300)}
-              className="mb-6"
-            >
-              <Text className="text-[#E5E5E5] text-sm font-medium mb-2 ml-1">
-                Password
-              </Text>
-              <View className="bg-[#1A1A1A] rounded-2xl border border-[#2A2A2A] px-4 py-4 flex-row items-center">
-                <TextInput
-                  value={password}
-                  onChangeText={setPassword}
-                  placeholder="Enter your password"
-                  placeholderTextColor="#666666"
-                  secureTextEntry={!showPassword}
-                  autoCapitalize="none"
-                  className="text-white text-base flex-1"
-                />
-                <Pressable onPress={() => setShowPassword(!showPassword)}>
-                  {showPassword ? (
-                    <EyeOff color="#666666"  />
-                  ) : (
-                    <Eye color="#666666"  />
-                  )}
-                </Pressable>
-              </View>
-            </Animated.View>
+            <TextField
+              label="Email"
+              value={email}
+              onChangeText={(t) => {
+                setEmail(t)
+                setFormError(null)
+              }}
+              onBlur={() => setEmailTouched(true)}
+              error={emailProblem}
+              placeholder="your@email.com"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="email"
+              textContentType="emailAddress"
+              returnKeyType="next"
+              submitBehavior="submit"
+              onSubmitEditing={() => passwordRef.current?.focus()}
+            />
 
-            <Animated.View 
-              entering={FadeInUp.duration(700).delay(400)}
-            >
-              <Pressable className="mb-6">
-                <Text className="text-[#6D5D8B] text-sm font-semibold text-right">
-                  Forgot password?
-                </Text>
-              </Pressable>
-            </Animated.View>
+            <TextField
+              ref={passwordRef}
+              label="Password"
+              value={password}
+              onChangeText={(t) => {
+                setPassword(t)
+                setFormError(null)
+              }}
+              placeholder="Enter your password"
+              secureToggle
+              autoCapitalize="none"
+              autoComplete="current-password"
+              textContentType="password"
+              returnKeyType="go"
+              onSubmitEditing={handleLogin}
+            />
 
-            <AnimatedPressable
-              entering={FadeInUp.duration(700).delay(500)}
-              style={loginButtonAnimatedStyle}
+            <Pressable className="self-end mb-6" hitSlop={8} accessibilityRole="button">
+              <Text className="text-[#8D7DAB] text-sm font-semibold">Forgot password?</Text>
+            </Pressable>
+
+            <PressableScale
+              haptic={false}
               onPress={handleLogin}
-              className="bg-[#6D5D8B] py-4 rounded-2xl mb-6"
+              disabled={loading}
+              accessibilityLabel="Sign in"
+              className={`py-4 rounded-2xl mb-6 items-center ${canSubmit || loading ? "bg-[#6D5D8B]" : "bg-[#2A2A2A]"}`}
             >
-              <Text className="text-white text-center font-semibold text-lg">
-                Sign In
-              </Text>
-            </AnimatedPressable>
+              {loading ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <Text className={`font-semibold text-lg ${canSubmit ? "text-white" : "text-[#777777]"}`}>Sign In</Text>
+              )}
+            </PressableScale>
 
-            <Animated.View 
-              entering={FadeInUp.duration(700).delay(600)}
-              className="flex-row justify-center items-center"
-            >
-              <Text className="text-[#9A9A9A] text-sm">
-                Don&apos;t have an account?{" "}
-              </Text>
-              <Pressable onPress={() => router.push("/signup")}>
-                <Text className="text-[#6D5D8B] text-sm font-semibold">
-                  Sign Up
-                </Text>
+            <View className="flex-row justify-center items-center">
+              <Text className="text-[#9A9A9A] text-sm">Don&apos;t have an account? </Text>
+              <Pressable onPress={() => router.push("/signup")} hitSlop={8} accessibilityRole="link">
+                <Text className="text-[#8D7DAB] text-sm font-semibold">Sign Up</Text>
               </Pressable>
-            </Animated.View>
-          </View>
+            </View>
+          </View></Animated.View>
 
-          {/* Privacy Notice */}
-          <Animated.View 
-            entering={FadeIn.duration(700).delay(700)}
-            className="mb-4"
-          >
-            <View className="bg-[#1A1A1A] rounded-2xl p-4 border border-[#2A2A2A]">
+          <Animated.View entering={enter(2, reduceMotion)}><View className="mt-10 mb-2">
+            <View className="bg-[#141414] rounded-2xl p-4 border border-[#232323]">
               <View className="flex-row items-center mb-2">
-                <Text className="text-2xl mr-2">🔒</Text>
-                <Text className="text-[#E5E5E5] text-sm font-semibold">
-                  Your privacy matters
-                </Text>
+                <Text className="text-xl mr-2">🔒</Text>
+                <Text className="text-[#E5E5E5] text-sm font-semibold">Your privacy matters</Text>
               </View>
               <Text className="text-[#9A9A9A] text-xs leading-5">
                 Your reflections are private to your account. Only you can see them when you&apos;re signed in.
               </Text>
             </View>
-          </Animated.View>
-        </View>
+          </View></Animated.View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   )

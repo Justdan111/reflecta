@@ -1,11 +1,13 @@
-import { View, Text, Pressable } from "react-native"
+import { View, Text } from "react-native"
 import Animated, {
-  FadeInUp,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withSpring,
   withDelay,
 } from "react-native-reanimated"
+import { PressableScale } from "@/components/ui/pressable-scale"
+import { spring } from "@/lib/motion"
 import { useEffect } from "react"
 import { useRouter } from "expo-router"
 import type { MoodDistributionItem } from "@/services/reflection"
@@ -77,14 +79,9 @@ export function MoodDistribution({ moods }: MoodDistributionProps) {
         </Text>
       </View>
 
-      <Pressable
-        onPress={() => router.push("/weekly")}
-        className="bg-[#6D5D8B] py-4 rounded-2xl active:opacity-80"
-      >
-        <Text className="text-white text-center font-semibold text-base">
-          View This Week
-        </Text>
-      </Pressable>
+      <PressableScale onPress={() => router.push("/weekly")} className="bg-[#6D5D8B] py-4 rounded-2xl">
+        <Text className="text-white text-center font-semibold text-base">View this week</Text>
+      </PressableScale>
     </View>
   )
 }
@@ -95,31 +92,27 @@ interface MoodBarProps {
 }
 
 function MoodBar({ mood, index }: MoodBarProps) {
-  const height = useSharedValue(0)
+  const reduceMotion = useReducedMotion()
   const target = mood.value ?? 0
+  const height = useSharedValue(reduceMotion ? target : 0)
 
   useEffect(() => {
-    height.value = withDelay(index * 100, withSpring(target, { damping: 15, stiffness: 100 }))
-  }, [height, target, index])
+    // Grows from its current height, so a refresh re-targets smoothly instead of restarting
+    height.value = reduceMotion ? target : withDelay(index * 40, withSpring(target, spring.default))
+  }, [height, target, index, reduceMotion])
 
   const animatedStyle = useAnimatedStyle(() => ({
     height: `${height.value}%`,
   }))
 
   return (
-    <Animated.View
-      entering={FadeInUp.duration(500).delay(index * 80)}
-      className="flex-1 items-center justify-end h-full"
-    >
+    <View className="flex-1 items-center justify-end h-full">
       {mood.value === null ? (
         // No entries on this weekday: a thin placeholder instead of a made-up value
         <View className="w-full h-1 rounded-full bg-[#2A2A2A]" />
       ) : (
-        <Animated.View
-          style={[animatedStyle, { backgroundColor: mood.color }]}
-          className="w-full rounded-lg"
-        />
+        <Animated.View style={[animatedStyle, { width: "100%", borderRadius: 8, backgroundColor: mood.color }]} />
       )}
-    </Animated.View>
+    </View>
   )
 }

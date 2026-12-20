@@ -1,13 +1,13 @@
 import { Redirect } from "expo-router";
 import { useEffect, useState } from "react";
-import * as SecureStore from "expo-secure-store";
+import { storage } from "@/lib/storage"
 import { View, ActivityIndicator } from "react-native";
 
 export default function Index() {
   const [isAuth, setIsAuth] = useState<boolean | null>(null);
 
   useEffect(() => {
-    SecureStore.getItemAsync("token").then((token) => {
+    storage.getItem("token").then((token) => {
       setIsAuth(!!token);
     });
   }, []);

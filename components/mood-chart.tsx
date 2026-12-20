@@ -1,6 +1,5 @@
 import { useState } from "react"
 import { View, Text, LayoutChangeEvent } from "react-native"
-import Animated, { FadeIn, FadeInUp } from "react-native-reanimated"
 import Svg, { Path, Circle, Defs, LinearGradient, Stop } from "react-native-svg"
 import type { WeeklyDayData } from "@/services/reflection"
 
@@ -60,26 +59,22 @@ export function MoodChart({ weeklyData, avgMood }: MoodChartProps) {
   return (
     <View className="bg-[#1E1E1E] rounded-2xl p-6 border border-[#2A2A2A] mb-6">
       {/* Header */}
-      <Animated.View
-        entering={FadeIn.duration(600)}
-        className="flex-row justify-between items-start mb-8"
-      >
+      <View className="flex-row justify-between items-start mb-8">
         <View>
           <Text className="text-[#9A9A9A] text-xs font-semibold tracking-wider mb-2">
             MOOD TRENDS
           </Text>
-          <Text className="text-[#6D5D8B] text-4xl font-bold">{avgMood || "—"}</Text>
+          <Text className="text-[#8D7DAB] text-4xl font-bold tracking-tight">{avgMood || "—"}</Text>
         </View>
         <View className="bg-[#3A3A2A] px-4 py-2 rounded-full border border-[#4A4A3A]">
           <Text className="text-[#C9A24D] font-semibold text-sm">
             {loggedDays} of 7 days logged
           </Text>
         </View>
-      </Animated.View>
+      </View>
 
       {/* Chart */}
-      <Animated.View
-        entering={FadeInUp.duration(800).delay(200)}
+      <View
         className="mb-6"
         style={{ height: CHART_HEIGHT }}
         onLayout={onLayout}
@@ -98,7 +93,7 @@ export function MoodChart({ weeklyData, avgMood }: MoodChartProps) {
         {chartWidth > 0 && (
           <Svg width={chartWidth} height={CHART_HEIGHT}>
             <Defs>
-              <LinearGradient id="lineGradient" x1="0" y1="0" x2="1" y2="0">
+              <LinearGradient id="lineGradient" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={chartWidth} y2="0">
                 <Stop offset="0" stopColor="#6D5D8B" stopOpacity="1" />
                 <Stop offset="1" stopColor="#8D7DAB" stopOpacity="1" />
               </LinearGradient>
@@ -134,13 +129,10 @@ export function MoodChart({ weeklyData, avgMood }: MoodChartProps) {
             })}
           </Svg>
         )}
-      </Animated.View>
+      </View>
 
       {/* Day labels; days without entries are dimmed */}
-      <Animated.View
-        entering={FadeInUp.duration(600).delay(400)}
-        className="flex-row justify-between px-2"
-      >
+      <View className="flex-row justify-between px-2">
         {weeklyData.map((item, idx) => (
           <Text
             key={idx}
@@ -149,7 +141,7 @@ export function MoodChart({ weeklyData, avgMood }: MoodChartProps) {
             {item.day}
           </Text>
         ))}
-      </Animated.View>
+      </View>
     </View>
   )
 }
