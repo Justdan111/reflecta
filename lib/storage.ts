@@ -12,6 +12,12 @@ import * as SecureStore from "expo-secure-store"
 const web = Platform.OS === "web"
 const webStore = () => globalThis.sessionStorage
 
+// An earlier build kept the session in localStorage. Clear any copy it left behind
+// so the token does not outlive a sign-out.
+if (web) {
+  for (const key of ["token", "user"]) globalThis.localStorage?.removeItem(key)
+}
+
 export const storage = {
   getItem: async (key: string): Promise<string | null> =>
     web ? webStore()?.getItem(key) ?? null : SecureStore.getItemAsync(key),
