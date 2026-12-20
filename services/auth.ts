@@ -1,5 +1,5 @@
 import api from "@/lib/api";
-import * as SecureStore from "expo-secure-store";
+import { storage } from "@/lib/storage"
 
 // Types
 export interface User {
@@ -18,8 +18,8 @@ export async function login(email: string, password: string): Promise<User> {
 
   const { token, user } = res.data;
 
-  await SecureStore.setItemAsync("token", token);
-  await SecureStore.setItemAsync("user", JSON.stringify(user));
+  await storage.setItem("token", token);
+  await storage.setItem("user", JSON.stringify(user));
 
   return user;
 }
@@ -38,8 +38,8 @@ export async function register(
   const { token, user } = res.data;
 
   // Store token and user after successful registration
-  await SecureStore.setItemAsync("token", token);
-  await SecureStore.setItemAsync("user", JSON.stringify(user));
+  await storage.setItem("token", token);
+  await storage.setItem("user", JSON.stringify(user));
 
   return user;
 }
@@ -55,16 +55,16 @@ export async function logout(): Promise<void> {
     await api.post("/auth/logout");
   } catch {}
 
-  await SecureStore.deleteItemAsync("token");
-  await SecureStore.deleteItemAsync("user");
+  await storage.deleteItem("token");
+  await storage.deleteItem("user");
 }
 
 export async function getStoredUser(): Promise<User | null> {
-  const userJson = await SecureStore.getItemAsync("user");
+  const userJson = await storage.getItem("user");
   return userJson ? JSON.parse(userJson) : null;
 }
 
 export async function isAuthenticated(): Promise<boolean> {
-  const token = await SecureStore.getItemAsync("token");
+  const token = await storage.getItem("token");
   return !!token;
 }

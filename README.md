@@ -33,15 +33,15 @@ Then open the app in one of:
 
 ### Backend
 
-The app talks to a REST API. Set the URL in [lib/api.ts](lib/api.ts):
+The app talks to a REST API at `http://localhost:4000/api` by default. To change it, create `.env.local`:
 
-```ts
-const API_URL = "http://localhost:4000/api";
+```env
+EXPO_PUBLIC_API_URL=http://localhost:4000/api
 ```
 
-- iOS simulator: `localhost`
-- Android emulator: `10.0.2.2`
-- Physical device: your computer's local IP
+- iOS simulator: `http://localhost:4000/api`
+- Android emulator: `http://10.0.2.2:4000/api`
+- Physical device: `http://<your computer's local IP>:4000/api`
 
 The backend itself is **not** part of this repo — you need to run it separately.
 
