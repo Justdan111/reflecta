@@ -9,32 +9,36 @@ import { MoodPicker } from "@/components/mood-picker"
 import { updateReflection } from "@/services/reflection"
 import { apiErrorMessage } from "@/lib/errors"
 import { haptics } from "@/lib/haptics"
+import { clearEditing, getEditing } from "@/lib/reflection-draft"
 
 const MAX_LENGTH = 500
 
-/** Edit an existing reflection. Opened from History with id, mood and note as params. */
+/** Edit an existing reflection. Opened from History, which hands over the entry; only its id is in the route. */
 export default function EditReflectionScreen() {
   const router = useRouter()
-  const params = useLocalSearchParams<{ id?: string; mood?: string; note?: string }>()
+  const params = useLocalSearchParams<{ id?: string }>()
   const inputRef = useRef<TextInputInstance>(null)
 
-  const initialMood = Number(params.mood)
+  const original = getEditing(params.id)
+  const initialMood = original?.mood ?? 0
+  const initialNote = original?.note ?? ""
   const [mood, setMood] = useState<number | null>(initialMood >= 1 && initialMood <= 5 ? initialMood : null)
-  const [note, setNote] = useState(params.note ?? "")
+  const [note, setNote] = useState(initialNote)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const length = [...note].length
-  const changed = mood !== initialMood || note.trim() !== (params.note ?? "").trim()
-  const canSave = !!params.id && !!mood && note.trim().length > 0 && changed && !saving
+  const changed = mood !== initialMood || note.trim() !== initialNote.trim()
+  const canSave = !!original && !!mood && note.trim().length > 0 && changed && !saving
 
   const save = async () => {
-    if (!canSave || !params.id || !mood) return
+    if (!canSave || !original || !mood) return
     setError(null)
     setSaving(true)
     try {
-      await updateReflection(params.id, mood, note.trim())
+      await updateReflection(original.id, mood, note.trim())
       haptics.success()
+      clearEditing()
       router.back()
     } catch (err: any) {
       haptics.error()
@@ -56,10 +60,19 @@ export default function EditReflectionScreen() {
     </View>
   )
 
-  if (!params.id) {
+  // Opened without an entry from History, e.g. after a page reload: nothing to edit
+  if (!original) {
     return (
       <Screen header={header}>
-        <Text className="text-[#9A9A9A] mt-8 text-center">That reflection couldn&apos;t be opened.</Text>
+        <Text className="text-[#9A9A9A] mt-8 mb-6 text-center leading-6">Open the reflection from History to edit it.</Text>
+        <PressableScale
+          onPress={() => router.replace("/history")}
+          accessibilityLabel="Go to History"
+          containerStyle={{ alignSelf: "center" }}
+          className="bg-[#2A2633] rounded-xl px-5 py-3"
+        >
+          <Text className="text-[#C9B8E8] font-semibold">Go to History</Text>
+        </PressableScale>
       </Screen>
     )
   }

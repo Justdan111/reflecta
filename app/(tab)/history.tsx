@@ -11,6 +11,7 @@ import { moodById } from "@/components/mood-picker"
 import { deleteReflection, listReflections, type ReflectionItem } from "@/services/reflection"
 import { apiErrorMessage } from "@/lib/errors"
 import { confirm } from "@/lib/confirm"
+import { setEditing } from "@/lib/reflection-draft"
 import { haptics } from "@/lib/haptics"
 import { fadeIn } from "@/lib/motion"
 
@@ -103,7 +104,8 @@ export default function HistoryScreen() {
   }
 
   const edit = (item: ReflectionItem) => {
-    router.push({ pathname: "/edit", params: { id: item.id, mood: String(item.mood), note: item.note } })
+    setEditing(item)
+    router.push({ pathname: "/edit", params: { id: item.id } })
   }
 
   const header = (
