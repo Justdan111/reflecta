@@ -59,6 +59,13 @@ export async function logout(): Promise<void> {
   await storage.deleteItem("user");
 }
 
+/** Permanently deletes the account and every reflection, then clears the local session. */
+export async function deleteAccount(password: string): Promise<void> {
+  await api.delete("/user/me", { data: { password } });
+  await storage.deleteItem("token");
+  await storage.deleteItem("user");
+}
+
 export async function getStoredUser(): Promise<User | null> {
   const userJson = await storage.getItem("user");
   return userJson ? JSON.parse(userJson) : null;

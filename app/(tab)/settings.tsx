@@ -1,12 +1,16 @@
 import { useState, type ReactNode } from "react"
-import { Alert, Pressable, Switch, Text, View } from "react-native"
+import { ActivityIndicator, Pressable, Switch, Text, View } from "react-native"
 import { useRouter } from "expo-router"
 import Constants from "expo-constants"
 import Animated, { useReducedMotion } from "react-native-reanimated"
-import { ChevronRight, LogOut, Trash2 } from "react-native-feather"
+import { ChevronRight, Download, LogOut, Trash2, UserX } from "react-native-feather"
 import { Screen } from "@/components/ui/screen"
 import { logout } from "@/services/auth"
-import { enter } from "@/lib/motion"
+import { deleteAllReflections, exportReflections } from "@/services/reflection"
+import { confirm } from "@/lib/confirm"
+import { apiErrorMessage } from "@/lib/errors"
+import { saveTextFile } from "@/lib/save-file"
+import { enter, fadeIn } from "@/lib/motion"
 import { haptics } from "@/lib/haptics"
 
 /** A settings row that highlights the instant it's touched. */
@@ -63,19 +67,56 @@ export default function SettingsScreen() {
   const [biometricEnabled, setBiometricEnabled] = useState(false)
   const version = Constants.expoConfig?.version ?? "1.0.0"
 
-  const handleLogoutPress = () => {
+  const [busy, setBusy] = useState<"export" | "clear" | null>(null)
+  const [notice, setNotice] = useState<{ kind: "ok" | "error"; text: string } | null>(null)
+
+  const handleLogoutPress = async () => {
     haptics.light()
-    Alert.alert("Log out", "Are you sure you want to log out?", [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Log Out",
-        style: "destructive",
-        onPress: async () => {
-          await logout()
-          router.replace("/login")
-        },
-      },
-    ])
+    if (!(await confirm("Log out", "Are you sure you want to log out?", "Log Out", true))) return
+    await logout()
+    router.replace("/login")
+  }
+
+  const handleExport = async () => {
+    if (busy) return
+    setNotice(null)
+    setBusy("export")
+    try {
+      const data = await exportReflections()
+      const day = data.exportedAt.slice(0, 10)
+      await saveTextFile(`reflecta-export-${day}.json`, JSON.stringify(data, null, 2))
+      haptics.success()
+      setNotice({ kind: "ok", text: `Exported ${data.reflections.length} reflection${data.reflections.length === 1 ? "" : "s"}.` })
+    } catch (err) {
+      haptics.error()
+      setNotice({ kind: "error", text: apiErrorMessage(err, "Export failed. Please try again.") })
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const handleClearAll = async () => {
+    if (busy) return
+    haptics.light()
+    const ok = await confirm(
+      "Clear all reflections?",
+      "Every reflection you've saved will be permanently deleted. Your account stays. This can't be undone.",
+      "Delete All",
+      true
+    )
+    if (!ok) return
+    setNotice(null)
+    setBusy("clear")
+    try {
+      const n = await deleteAllReflections()
+      haptics.success()
+      setNotice({ kind: "ok", text: n === 0 ? "There were no reflections to delete." : `Deleted ${n} reflection${n === 1 ? "" : "s"}.` })
+    } catch (err) {
+      haptics.error()
+      setNotice({ kind: "error", text: apiErrorMessage(err, "Couldn't delete your reflections. Please try again.") })
+    } finally {
+      setBusy(null)
+    }
   }
 
   return (
@@ -115,10 +156,34 @@ export default function SettingsScreen() {
         </View>
       </Section>
 
+      {notice && (
+        <Animated.View entering={fadeIn(150)} accessibilityLiveRegion="polite">
+          <View
+            className={`rounded-xl px-4 py-3 mb-5 border ${
+              notice.kind === "ok" ? "bg-[#16241B] border-[#2E5A3B]" : "bg-[#2A1515] border-[#5A2A2A]"
+            }`}
+          >
+            <Text className={`text-sm ${notice.kind === "ok" ? "text-[#A7E0B8]" : "text-[#F2A7A7]"}`}>{notice.text}</Text>
+          </View>
+        </Animated.View>
+      )}
+
       <Section title="OWNERSHIP" index={3}>
-        <Row label="Export Data" detail="JSON, PDF" />
+        <Row
+          label="Export Data"
+          subtitle="Download every reflection as JSON"
+          onPress={handleExport}
+          icon={busy === "export" ? <ActivityIndicator color="#9A9A9A" /> : <Download color="#9A9A9A" width={18} />}
+        />
         <Row label="Theme" detail="Midnight" />
-        <Row label="Clear All Reflections" destructive icon={<Trash2 color="#EF4444" width={18} />} last />
+        <Row
+          label="Clear All Reflections"
+          subtitle="Keeps your account"
+          destructive
+          onPress={handleClearAll}
+          icon={busy === "clear" ? <ActivityIndicator color="#EF4444" /> : <Trash2 color="#EF4444" width={18} />}
+          last
+        />
       </Section>
 
       <Section title="REFLECTA" index={4}>
@@ -128,7 +193,15 @@ export default function SettingsScreen() {
       </Section>
 
       <Section title="ACCOUNT" index={5}>
-        <Row label="Log Out" destructive onPress={handleLogoutPress} icon={<LogOut color="#EF4444" width={18} />} last />
+        <Row label="Log Out" destructive onPress={handleLogoutPress} icon={<LogOut color="#EF4444" width={18} />} />
+        <Row
+          label="Delete Account"
+          subtitle="Permanently remove your account and data"
+          destructive
+          onPress={() => router.push("/delete-account")}
+          icon={<UserX color="#EF4444" width={18} />}
+          last
+        />
       </Section>
 
       <Text className="text-[#555555] text-xs tracking-widest text-center mt-2">VERSION {version}</Text>
