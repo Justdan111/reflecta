@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from "react-native"
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, type TextInputInstance, View } from "react-native"
 import { useLocalSearchParams, useRouter } from "expo-router"
 import Animated, { useReducedMotion } from "react-native-reanimated"
 import { Check } from "react-native-feather"
@@ -18,7 +18,7 @@ export default function JournalScreen() {
   const router = useRouter()
   const reduceMotion = useReducedMotion()
   const params = useLocalSearchParams<{ mood?: string }>()
-  const inputRef = useRef<TextInput>(null)
+  const inputRef = useRef<TextInputInstance>(null)
 
   const [mood, setMood] = useState<number | null>(null)
   const [pickingMood, setPickingMood] = useState(true)
@@ -26,15 +26,24 @@ export default function JournalScreen() {
   const [saveState, setSaveState] = useState<SaveState>("idle")
   const [error, setError] = useState<string | null>(null)
 
-  // A mood chosen on Today arrives as a param; take it and go straight to writing
-  useEffect(() => {
-    const fromParams = params.mood ? parseInt(params.mood, 10) : NaN
-    if (fromParams >= 1 && fromParams <= 5) {
+  // A mood chosen on Today arrives as a param; take it and go straight to writing.
+  // Adjusting state while rendering (not in an effect) avoids an extra render pass.
+  const fromParams = params.mood ? parseInt(params.mood, 10) : NaN
+  const hasParamMood = fromParams >= 1 && fromParams <= 5
+  const [seenParam, setSeenParam] = useState<string | undefined>(undefined)
+  if (params.mood !== seenParam) {
+    setSeenParam(params.mood)
+    if (hasParamMood) {
       setMood(fromParams)
       setPickingMood(false)
-      setTimeout(() => inputRef.current?.focus(), 350)
     }
-  }, [params.mood])
+  }
+
+  useEffect(() => {
+    if (!hasParamMood) return
+    const t = setTimeout(() => inputRef.current?.focus(), 350)
+    return () => clearTimeout(t)
+  }, [hasParamMood, params.mood])
 
   const chosen = moodById(mood)
   const length = [...noteText].length
