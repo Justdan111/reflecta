@@ -1,7 +1,10 @@
 import { useCallback, useState, type ReactNode } from "react"
 import { RefreshControl, ScrollView, View } from "react-native"
-import { SafeAreaView } from "react-native-safe-area-context"
-import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs"
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
+
+// Height of the tab bar above the bottom safe area (the platform standard).
+// Expo Router 58 bundles React Navigation, so the separate bottom-tabs hook no longer sees its context.
+const TAB_BAR_HEIGHT = 49
 
 interface ScreenProps {
   children: ReactNode
@@ -16,7 +19,7 @@ interface ScreenProps {
  * with optional pull-to-refresh.
  */
 export function Screen({ children, onRefresh, header }: ScreenProps) {
-  const tabBarHeight = useBottomTabBarHeight()
+  const tabBarHeight = TAB_BAR_HEIGHT + useSafeAreaInsets().bottom
   const [refreshing, setRefreshing] = useState(false)
 
   const handleRefresh = useCallback(async () => {

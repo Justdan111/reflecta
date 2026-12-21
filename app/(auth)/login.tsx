@@ -1,5 +1,5 @@
 import { useRef, useState } from "react"
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native"
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, type TextInputInstance, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { useRouter } from "expo-router"
 import Animated, { useReducedMotion } from "react-native-reanimated"
@@ -15,7 +15,7 @@ import { haptics } from "@/lib/haptics"
 export default function LoginScreen() {
   const router = useRouter()
   const reduceMotion = useReducedMotion()
-  const passwordRef = useRef<TextInput>(null)
+  const passwordRef = useRef<TextInputInstance>(null)
 
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
