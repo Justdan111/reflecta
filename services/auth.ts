@@ -1,5 +1,7 @@
 import api from "@/lib/api";
 import { storage } from "@/lib/storage"
+import { disableReminder } from "@/lib/reminders"
+import { setAppLock } from "@/lib/app-lock"
 
 // Types
 export interface User {
@@ -55,15 +57,20 @@ export async function logout(): Promise<void> {
     await api.post("/auth/logout");
   } catch {}
 
+  await clearSession();
+}
+
+/** Signs this device out: the session, plus the reminder and app lock, which belong to the person signing out. */
+async function clearSession(): Promise<void> {
   await storage.deleteItem("token");
   await storage.deleteItem("user");
+  await Promise.allSettled([disableReminder(), setAppLock(false)]);
 }
 
 /** Permanently deletes the account and every reflection, then clears the local session. */
 export async function deleteAccount(password: string): Promise<void> {
   await api.delete("/user/me", { data: { password } });
-  await storage.deleteItem("token");
-  await storage.deleteItem("user");
+  await clearSession();
 }
 
 export async function getStoredUser(): Promise<User | null> {

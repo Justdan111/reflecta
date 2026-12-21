@@ -63,7 +63,7 @@ export default function SignupScreen() {
   const handleSignup = async () => {
     setTouched({ name: true, email: true, password: true, confirm: true })
     if (!canSubmit) {
-      if (valid && !agreedToTerms) setFormError("Please accept the Privacy Policy and Terms to continue.")
+      if (valid && !agreedToTerms) setFormError("Please accept the Privacy Policy to continue.")
       haptics.error()
       return
     }
@@ -177,15 +177,22 @@ export default function SignupScreen() {
               }}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: agreedToTerms }}
-              accessibilityLabel="I agree to the Privacy Policy and Terms of Service"
+              aria-checked={agreedToTerms}
+              accessibilityLabel="I agree to the Privacy Policy"
               hitSlop={8}
-              className="flex-row items-start mb-6 mt-1"
+              className="flex-row items-start mt-1"
             >
               <Checkbox checked={agreedToTerms} />
-              <Text className="text-[#9A9A9A] text-sm leading-5 flex-1">
-                I agree to the <Text className="text-[#8D7DAB] font-semibold">Privacy Policy</Text> and{" "}
-                <Text className="text-[#8D7DAB] font-semibold">Terms of Service</Text>
-              </Text>
+              <Text className="text-[#9A9A9A] text-sm leading-5 flex-1">I agree to the Privacy Policy</Text>
+            </Pressable>
+            {/* A separate control, so reading the policy doesn't also tick the box */}
+            <Pressable
+              onPress={() => router.push("/privacy")}
+              accessibilityRole="link"
+              hitSlop={8}
+              className="self-start ml-8 mt-1 mb-6"
+            >
+              <Text className="text-[#8D7DAB] text-sm font-semibold">Read the Privacy Policy</Text>
             </Pressable>
 
             <PressableScale

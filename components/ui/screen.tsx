@@ -17,14 +17,18 @@ interface ScreenProps {
   onRefresh?: () => Promise<unknown>
   /** Content pinned above the scroll view, e.g. a header */
   header?: ReactNode
+  /** False for screens shown outside the tabs, such as Privacy Policy opened from signup */
+  withTabBar?: boolean
 }
 
 /**
  * Standard tab screen: safe-area aware, scrolls under the translucent tab bar,
  * with optional pull-to-refresh.
  */
-export function Screen({ children, onRefresh, header }: ScreenProps) {
-  const bottomPadding = useTabBarPadding()
+export function Screen({ children, onRefresh, header, withTabBar = true }: ScreenProps) {
+  const tabBarPadding = useTabBarPadding()
+  const insets = useSafeAreaInsets()
+  const bottomPadding = withTabBar ? tabBarPadding : insets.bottom + 24
   const [refreshing, setRefreshing] = useState(false)
 
   const handleRefresh = useCallback(async () => {
