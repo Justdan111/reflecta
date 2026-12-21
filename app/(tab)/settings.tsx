@@ -1,9 +1,9 @@
-import { useState, type ReactNode } from "react"
-import { ActivityIndicator, Pressable, Switch, Text, View } from "react-native"
-import { useRouter } from "expo-router"
+import { useCallback, useEffect, useState, type ReactNode } from "react"
+import { ActivityIndicator, Linking, Platform, Pressable, Switch, Text, View } from "react-native"
+import { useFocusEffect, useRouter } from "expo-router"
 import Constants from "expo-constants"
 import Animated, { useReducedMotion } from "react-native-reanimated"
-import { ChevronRight, Download, LogOut, Trash2, UserX } from "react-native-feather"
+import { ChevronRight, Download, ExternalLink, LogOut, Trash2, UserX } from "react-native-feather"
 import { Screen } from "@/components/ui/screen"
 import { logout } from "@/services/auth"
 import { deleteAllReflections, exportReflections } from "@/services/reflection"
@@ -12,6 +12,10 @@ import { apiErrorMessage } from "@/lib/errors"
 import { saveTextFile } from "@/lib/save-file"
 import { enter, fadeIn } from "@/lib/motion"
 import { haptics } from "@/lib/haptics"
+import { getReminder, type Reminder } from "@/lib/reminders"
+import { authenticate, biometricName, loadAppLock, setAppLock } from "@/lib/app-lock"
+import { formatTime } from "@/lib/format-time"
+import { SUPPORT_URL } from "@/lib/links"
 
 /** A settings row that highlights the instant it's touched. */
 function Row({
@@ -64,8 +68,35 @@ function Section({ title, children, index }: { title: string; children: ReactNod
 export default function SettingsScreen() {
   const router = useRouter()
   const reduceMotion = useReducedMotion()
-  const [biometricEnabled, setBiometricEnabled] = useState(false)
   const version = Constants.expoConfig?.version ?? "1.0.0"
+
+  const [reminder, setReminder] = useState<Reminder | null>(null)
+  useFocusEffect(
+    useCallback(() => {
+      getReminder().then(setReminder)
+    }, [])
+  )
+
+  // null until checked; "" when this device has no biometrics set up
+  const [biometrics, setBiometrics] = useState<string | null>(null)
+  const [lockOn, setLockOn] = useState(false)
+  useEffect(() => {
+    if (Platform.OS === "web") return
+    biometricName().then((name) => setBiometrics(name ?? ""))
+    loadAppLock().then(setLockOn)
+  }, [])
+
+  const toggleLock = async (on: boolean) => {
+    haptics.selection()
+    setNotice(null)
+    // Prove it works before relying on it, so nobody locks themselves out
+    if (on && !(await authenticate())) {
+      setNotice({ kind: "error", text: `${biometrics} didn't confirm, so Biometric Lock is still off.` })
+      return
+    }
+    await setAppLock(on)
+    setLockOn(on)
+  }
 
   const [busy, setBusy] = useState<"export" | "clear" | null>(null)
   const [notice, setNotice] = useState<{ kind: "ok" | "error"; text: string } | null>(null)
@@ -135,26 +166,33 @@ export default function SettingsScreen() {
         </Text>
       </View></Animated.View>
 
-      <Section title="DAILY RHYTHM" index={2}>
-        <Row label="Daily Reminder" subtitle="Pause and reflect" detail="9:30 PM" />
-        <View className="flex-row justify-between items-center px-5 py-4">
-          <View className="flex-1">
-            <Text className="text-white text-base font-medium">Biometric Lock</Text>
-            <Text className="text-[#666666] text-sm mt-0.5">Use Face ID to unlock</Text>
-          </View>
-          <Switch
-            value={biometricEnabled}
-            onValueChange={(v) => {
-              haptics.selection()
-              setBiometricEnabled(v)
-            }}
-            trackColor={{ false: "#2A2A2A", true: "#6D5D8B" }}
-            thumbColor="#FFFFFF"
-            ios_backgroundColor="#2A2A2A"
-            accessibilityLabel="Biometric Lock"
+      {Platform.OS !== "web" && (
+        <Section title="DAILY RHYTHM" index={2}>
+          <Row
+            label="Daily Reminder"
+            subtitle="Pause and reflect"
+            detail={reminder ? formatTime(reminder.hour, reminder.minute) : "Off"}
+            onPress={() => router.push("/reminder")}
           />
-        </View>
-      </Section>
+          <View className="flex-row justify-between items-center px-5 py-4">
+            <View className="flex-1 pr-3">
+              <Text className="text-white text-base font-medium">Biometric Lock</Text>
+              <Text className="text-[#666666] text-sm mt-0.5">
+                {biometrics === "" ? "Set up Face ID or a fingerprint on this device first" : `Use ${biometrics ?? "Face ID"} to unlock`}
+              </Text>
+            </View>
+            <Switch
+              value={lockOn}
+              disabled={!biometrics}
+              onValueChange={toggleLock}
+              trackColor={{ false: "#2A2A2A", true: "#6D5D8B" }}
+              thumbColor="#FFFFFF"
+              ios_backgroundColor="#2A2A2A"
+              accessibilityLabel="Biometric Lock"
+            />
+          </View>
+        </Section>
+      )}
 
       {notice && (
         <Animated.View entering={fadeIn(150)} accessibilityLiveRegion="polite">
@@ -175,7 +213,6 @@ export default function SettingsScreen() {
           onPress={handleExport}
           icon={busy === "export" ? <ActivityIndicator color="#9A9A9A" /> : <Download color="#9A9A9A" width={18} />}
         />
-        <Row label="Theme" detail="Midnight" />
         <Row
           label="Clear All Reflections"
           subtitle="Keeps your account"
@@ -187,9 +224,15 @@ export default function SettingsScreen() {
       </Section>
 
       <Section title="REFLECTA" index={4}>
-        <Row label="About Reflecta" />
-        <Row label="Privacy Policy" />
-        <Row label="Support" last />
+        <Row label="About Reflecta" onPress={() => router.push("/about")} />
+        <Row label="Privacy Policy" onPress={() => router.push("/privacy")} />
+        <Row
+          label="Support"
+          subtitle="Ask a question or report a problem"
+          onPress={() => Linking.openURL(SUPPORT_URL)}
+          icon={<ExternalLink color="#555555" width={16} />}
+          last
+        />
       </Section>
 
       <Section title="ACCOUNT" index={5}>

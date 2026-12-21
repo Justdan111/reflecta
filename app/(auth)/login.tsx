@@ -92,9 +92,7 @@ export default function LoginScreen() {
               onSubmitEditing={handleLogin}
             />
 
-            <Pressable className="self-end mb-6" hitSlop={8} accessibilityRole="button">
-              <Text className="text-[#8D7DAB] text-sm font-semibold">Forgot password?</Text>
-            </Pressable>
+            <View className="mb-6" />
 
             <PressableScale
               haptic={false}

@@ -8,6 +8,7 @@ import { storage } from "@/lib/storage"
 import { spring } from "@/lib/motion"
 import { haptics } from "@/lib/haptics"
 import { useReduceTransparency } from "@/lib/use-reduce-transparency"
+import { AppLock } from "@/components/app-lock"
 
 type IconName = keyof typeof Ionicons.glyphMap
 
@@ -48,6 +49,7 @@ export default function TabsLayout() {
   if (!isAuth) return <Redirect href="/(auth)/login" />
 
   return (
+    <AppLock>
     <Tabs
       // Back returns to the screen you came from (History → Edit → History), not to Today
       backBehavior="history"
@@ -84,6 +86,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="history" options={{ title: "History", href: null }} />
       <Tabs.Screen name="edit" options={{ title: "Edit reflection", href: null }} />
       <Tabs.Screen name="delete-account" options={{ title: "Delete account", href: null }} />
+      <Tabs.Screen name="reminder" options={{ title: "Daily reminder", href: null }} />
       <Tabs.Screen
         name="insights"
         options={{
@@ -99,5 +102,6 @@ export default function TabsLayout() {
         }}
       />
     </Tabs>
+    </AppLock>
   )
 }

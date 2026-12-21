@@ -1,4 +1,4 @@
-import { Text, View } from "react-native"
+import { Platform, Share, Text, View } from "react-native"
 import { useRouter } from "expo-router"
 import Animated, { useReducedMotion } from "react-native-reanimated"
 import { ChevronLeft, Share2 } from "react-native-feather"
@@ -10,11 +10,17 @@ import { MoodChart } from "@/components/mood-chart"
 import { getWeeklySummary } from "@/services/reflection"
 import { useFocusedData } from "@/lib/use-focused-data"
 import { enter } from "@/lib/motion"
+import { weeklyShareText } from "@/lib/weekly-share"
+
+// Browsers without the Web Share API get no button rather than one that fails
+const canShare = Platform.OS !== "web" || typeof globalThis.navigator?.share === "function"
 
 export default function WeeklyScreen() {
   const router = useRouter()
   const reduceMotion = useReducedMotion()
   const { data: summary, error, loading, reload } = useFocusedData(getWeeklySummary, "Failed to load weekly summary")
+  // Numbers only: the insight is drawn from private notes
+  const shareText = canShare && summary ? weeklyShareText(summary) : null
 
   const header = (
     <View className="flex-row justify-between items-center px-6 py-3">
@@ -22,9 +28,19 @@ export default function WeeklyScreen() {
         <ChevronLeft color="#E5E5E5" />
       </PressableScale>
       <Text className="text-[#9A9A9A] text-sm font-semibold tracking-widest">WEEKLY SUMMARY</Text>
-      <PressableScale haptic={false} accessibilityLabel="Share" hitSlop={12}>
-        <Share2 color="#E5E5E5" width={20} />
-      </PressableScale>
+      {shareText ? (
+        <PressableScale
+          haptic={false}
+          onPress={() => Share.share({ message: shareText }).catch(() => {})}
+          accessibilityLabel="Share this week"
+          hitSlop={12}
+        >
+          <Share2 color="#E5E5E5" width={20} />
+        </PressableScale>
+      ) : (
+        // Keeps the title centred when there's nothing to share
+        <View style={{ width: 20 }} />
+      )}
     </View>
   )
 
