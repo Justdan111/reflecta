@@ -49,6 +49,8 @@ export default function TabsLayout() {
 
   return (
     <Tabs
+      // Back returns to the screen you came from (History → Edit → History), not to Today
+      backBehavior="history"
       screenListeners={{ tabPress: () => haptics.selection() }}
       screenOptions={{
         headerShown: false,
@@ -79,6 +81,9 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen name="weekly" options={{ title: "Weekly", href: null }} />
+      <Tabs.Screen name="history" options={{ title: "History", href: null }} />
+      <Tabs.Screen name="edit" options={{ title: "Edit reflection", href: null }} />
+      <Tabs.Screen name="delete-account" options={{ title: "Delete account", href: null }} />
       <Tabs.Screen
         name="insights"
         options={{

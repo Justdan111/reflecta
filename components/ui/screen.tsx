@@ -6,6 +6,11 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 // Expo Router 58 bundles React Navigation, so the separate bottom-tabs hook no longer sees its context.
 const TAB_BAR_HEIGHT = 49
 
+/** Bottom padding that keeps scrolling content clear of the translucent tab bar. */
+export function useTabBarPadding() {
+  return TAB_BAR_HEIGHT + useSafeAreaInsets().bottom + 24
+}
+
 interface ScreenProps {
   children: ReactNode
   /** Pull-to-refresh handler; shows the system refresh control when given */
@@ -19,7 +24,7 @@ interface ScreenProps {
  * with optional pull-to-refresh.
  */
 export function Screen({ children, onRefresh, header }: ScreenProps) {
-  const tabBarHeight = TAB_BAR_HEIGHT + useSafeAreaInsets().bottom
+  const bottomPadding = useTabBarPadding()
   const [refreshing, setRefreshing] = useState(false)
 
   const handleRefresh = useCallback(async () => {
@@ -37,7 +42,7 @@ export function Screen({ children, onRefresh, header }: ScreenProps) {
       {header}
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 8, paddingBottom: tabBarHeight + 24 }}
+        contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 8, paddingBottom: bottomPadding }}
         keyboardShouldPersistTaps="handled"
         refreshControl={
           onRefresh ? (

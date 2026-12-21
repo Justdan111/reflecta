@@ -115,11 +115,24 @@ export default function HomeScreen() {
         </View>
         <PressableScale
           onPress={() => router.push("/weekly")}
+          accessibilityLabel="Weekly summary"
           className="bg-[#1E1E1E] rounded-2xl px-5 py-4 border border-[#2A2A2A] flex-row justify-between items-center"
         >
           <View>
             <Text className="text-[#E5E5E5] text-base font-semibold">Weekly summary</Text>
             <Text className="text-[#666666] text-sm mt-0.5">{summary?.dateRange || "Your week at a glance"}</Text>
+          </View>
+          <ChevronRight color="#666666" width={20} />
+        </PressableScale>
+        <PressableScale
+          onPress={() => router.push("/history")}
+          accessibilityLabel="Your reflections"
+          containerStyle={{ marginTop: 12 }}
+          className="bg-[#1E1E1E] rounded-2xl px-5 py-4 border border-[#2A2A2A] flex-row justify-between items-center"
+        >
+          <View>
+            <Text className="text-[#E5E5E5] text-base font-semibold">Your reflections</Text>
+            <Text className="text-[#666666] text-sm mt-0.5">Read, edit or delete past entries</Text>
           </View>
           <ChevronRight color="#666666" width={20} />
         </PressableScale>

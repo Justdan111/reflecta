@@ -73,3 +73,48 @@ export async function getInsights(): Promise<Insights> {
   const res = await api.get<Insights>("/reflections/insights");
   return res.data;
 }
+
+// History
+
+export interface ReflectionItem {
+  id: string;
+  mood: number;
+  note: string;
+  createdAt: string;
+}
+
+export interface ReflectionPage {
+  items: ReflectionItem[];
+  /** Pass back as `cursor` for the next page; empty on the last page */
+  nextCursor: string;
+}
+
+export async function listReflections(cursor?: string, limit = 20): Promise<ReflectionPage> {
+  const res = await api.get<ReflectionPage>("/reflections", { params: { limit, cursor: cursor || undefined } });
+  return res.data;
+}
+
+export async function updateReflection(id: string, mood: number, note: string): Promise<ReflectionItem> {
+  const res = await api.put<ReflectionItem>(`/reflections/${encodeURIComponent(id)}`, { mood, note });
+  return res.data;
+}
+
+export async function deleteReflection(id: string): Promise<void> {
+  await api.delete(`/reflections/${encodeURIComponent(id)}`);
+}
+
+export async function deleteAllReflections(): Promise<number> {
+  const res = await api.delete<{ deleted: number }>("/reflections");
+  return res.data.deleted;
+}
+
+export interface ReflectionExport {
+  exportedAt: string;
+  user: { name: string; email: string; createdAt: string };
+  reflections: ReflectionItem[];
+}
+
+export async function exportReflections(): Promise<ReflectionExport> {
+  const res = await api.get<ReflectionExport>("/reflections/export");
+  return res.data;
+}
