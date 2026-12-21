@@ -1,6 +1,6 @@
 import { Redirect, Tabs } from "expo-router"
 import { useEffect, useState } from "react"
-import { Platform, StyleSheet, View } from "react-native"
+import { Platform, StyleSheet, View, type ColorValue } from "react-native"
 import { Ionicons } from "@expo/vector-icons"
 import { BlurView } from "expo-blur"
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated"
@@ -11,7 +11,7 @@ import { useReduceTransparency } from "@/lib/use-reduce-transparency"
 
 type IconName = keyof typeof Ionicons.glyphMap
 
-function TabIcon({ name, color, size, focused }: { name: IconName; color: string; size: number; focused: boolean }) {
+function TabIcon({ name, color, size, focused }: { name: IconName; color: ColorValue; size: number; focused: boolean }) {
   const reduceMotion = useReducedMotion()
   const scale = useSharedValue(focused ? 1.08 : 1)
 
@@ -23,7 +23,7 @@ function TabIcon({ name, color, size, focused }: { name: IconName; color: string
 
   return (
     <Animated.View style={style}>
-      <Ionicons name={focused ? name : (`${name}-outline` as IconName)} size={size} color={color} />
+      <Ionicons name={focused ? name : (`${name}-outline` as IconName)} size={size} color={typeof color === "string" ? color : undefined} />
     </Animated.View>
   )
 }
@@ -49,6 +49,8 @@ export default function TabsLayout() {
 
   return (
     <Tabs
+      // Back returns to the screen you came from (History → Edit → History), not to Today
+      backBehavior="history"
       screenListeners={{ tabPress: () => haptics.selection() }}
       screenOptions={{
         headerShown: false,
@@ -79,6 +81,9 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen name="weekly" options={{ title: "Weekly", href: null }} />
+      <Tabs.Screen name="history" options={{ title: "History", href: null }} />
+      <Tabs.Screen name="edit" options={{ title: "Edit reflection", href: null }} />
+      <Tabs.Screen name="delete-account" options={{ title: "Delete account", href: null }} />
       <Tabs.Screen
         name="insights"
         options={{

@@ -1,5 +1,5 @@
 import { forwardRef, useState } from "react"
-import { Pressable, Text, TextInput, View, type TextInputProps } from "react-native"
+import { Pressable, Text, TextInput, type TextInputInstance, View, type TextInputProps } from "react-native"
 import Animated from "react-native-reanimated"
 import { fadeIn } from "@/lib/motion"
 import { Eye, EyeOff } from "react-native-feather"
@@ -15,7 +15,7 @@ interface TextFieldProps extends TextInputProps {
 }
 
 /** Labelled input with an instant focus state, inline error/hint, and an optional show-password toggle. */
-export const TextField = forwardRef<TextInput, TextFieldProps>(function TextField(
+export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function TextField(
   { label, error, hint, secureToggle, onFocus, onBlur, ...input },
   ref
 ) {
