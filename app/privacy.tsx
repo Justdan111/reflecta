@@ -46,10 +46,18 @@ export default function PrivacyScreen() {
         ]}
       </Part>
 
+      <Part title="AI reflections (only if you turn them on)">
+        {[
+          "AI reflections are off unless you turn them on in Settings → AI Reflections.",
+          "When they're on and you open the Weekly screen, this week's check-ins (the day, your mood and what you wrote) are sent to Anthropic, whose Claude AI model writes a short reflection. Your name, email and account details are never sent. Anthropic says it doesn't use data sent this way to train its models.",
+          "The latest reflection is saved on Reflecta's server so it isn't written again until your entries change. Turning AI reflections off, clearing your reflections or deleting your account deletes it.",
+        ]}
+      </Part>
+
       <Part title="What we don't do">
         {[
-          "No ads, no analytics or tracking tools, and no selling or sharing your data.",
-          "Your reflections are not sent to any AI service.",
+          "No ads, no analytics or tracking tools, and no selling your data.",
+          "Nothing you write is sent to an AI service unless you turn on AI reflections.",
         ]}
       </Part>
 
