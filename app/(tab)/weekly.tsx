@@ -11,6 +11,7 @@ import { getWeeklySummary } from "@/services/reflection"
 import { useFocusedData } from "@/lib/use-focused-data"
 import { enter } from "@/lib/motion"
 import { weeklyShareText } from "@/lib/weekly-share"
+import { AIReflectionCard } from "@/components/ai-reflection-card"
 
 // Browsers without the Web Share API get no button rather than one that fails
 const canShare = Platform.OS !== "web" || typeof globalThis.navigator?.share === "function"
@@ -98,9 +99,7 @@ export default function WeeklyScreen() {
           </Text>
         </View>
 
-        <PressableScale className="bg-[#6D5D8B] rounded-2xl py-4 mb-4">
-          <Text className="text-white font-semibold text-base text-center">Export PDF Journal</Text>
-        </PressableScale>
+        <AIReflectionCard hasEntries={hasData} refreshKey={summary} />
 
         <Text className="text-[#666666] text-[11px] text-center tracking-widest">ONLY VISIBLE TO YOU</Text>
       </Animated.View>

@@ -16,6 +16,7 @@ import { getReminder, type Reminder } from "@/lib/reminders"
 import { authenticate, biometricName, loadAppLock, setAppLock } from "@/lib/app-lock"
 import { formatTime } from "@/lib/format-time"
 import { SUPPORT_URL } from "@/lib/links"
+import { getAISettings, type AISettings } from "@/services/ai"
 
 /** A settings row that highlights the instant it's touched. */
 function Row({
@@ -71,9 +72,11 @@ export default function SettingsScreen() {
   const version = Constants.expoConfig?.version ?? "1.0.0"
 
   const [reminder, setReminder] = useState<Reminder | null>(null)
+  const [ai, setAI] = useState<AISettings | null>(null)
   useFocusEffect(
     useCallback(() => {
       getReminder().then(setReminder)
+      getAISettings().then(setAI).catch(() => setAI(null))
     }, [])
   )
 
@@ -204,6 +207,18 @@ export default function SettingsScreen() {
             <Text className={`text-sm ${notice.kind === "ok" ? "text-[#A7E0B8]" : "text-[#F2A7A7]"}`}>{notice.text}</Text>
           </View>
         </Animated.View>
+      )}
+
+      {ai?.available && (
+        <Section title="AI" index={3}>
+          <Row
+            label="AI Reflections"
+            subtitle="A few sentences on your week, written by AI"
+            detail={ai.enabled ? "On" : "Off"}
+            onPress={() => router.push("/ai-reflections")}
+            last
+          />
+        </Section>
       )}
 
       <Section title="OWNERSHIP" index={3}>

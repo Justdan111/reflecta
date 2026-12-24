@@ -87,6 +87,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="edit" options={{ title: "Edit reflection", href: null }} />
       <Tabs.Screen name="delete-account" options={{ title: "Delete account", href: null }} />
       <Tabs.Screen name="reminder" options={{ title: "Daily reminder", href: null }} />
+      <Tabs.Screen name="ai-reflections" options={{ title: "AI reflections", href: null }} />
       <Tabs.Screen
         name="insights"
         options={{
