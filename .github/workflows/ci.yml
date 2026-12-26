@@ -23,6 +23,9 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Expo generates this (gitignored) file on `expo start`; tsc needs it for the CSS import types.
+      - name: Generate expo-env.d.ts
+        run: echo '/// <reference types="expo/types" />' > expo-env.d.ts
       - name: Unit tests
         run: npm test
       - name: Type check
